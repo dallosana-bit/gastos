@@ -56,7 +56,11 @@ pnpm typecheck
 | Web app | Vercel project `gastos-web` (folder `apps/app`) | https://gastos-web-two.vercel.app |
 | Database | Neon Postgres `gastos-db`, added from Vercel's Marketplace and connected to `gastos-api` | Storage tab of `gastos-api` |
 
-Nothing deploys automatically. Deploy from the repository root:
+Both Vercel projects are connected to the GitHub repository: every push to `main` deploys
+the API and the web app to production. Pushes to other branches get preview deployments,
+which have no database or settings and are not expected to work.
+
+To deploy by hand without pushing, from the repository root:
 
 ```bash
 vercel deploy --prod -p gastos-api --yes
@@ -79,7 +83,7 @@ app. Changing one takes effect on the next deploy.
 
 1. Edit `apps/api/src/db/schema.ts`.
 2. `pnpm --filter @gastos/api db:generate` writes a new SQL file to `apps/api/drizzle/`. The local database applies it by itself the next time the API starts.
-3. Apply it to Neon before deploying code that needs it:
+3. Apply it to Neon before pushing code that needs it, since a push deploys straight away:
 
 ```bash
 vercel env pull apps/api/.env.production.local --environment production -p gastos-api --yes
