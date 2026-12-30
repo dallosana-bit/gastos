@@ -98,18 +98,13 @@ The pulled file holds the database password; the second command deletes it when 
 ### Android app
 
 The Android app is built by Expo's cloud build service, by hand, when you want a new
-version to hand out. Nothing builds it on push.
+version to hand out. Nothing builds it on push, and it has not been built yet.
 
 ```bash
 pnpm --filter @gastos/app build:android
 ```
 
-The build takes a few minutes and ends with a link to an APK you can send to anyone; they
-open it on their phone and install it. The profile is `preview` in `apps/app/eas.json`,
-which also sets the API and web addresses the app uses. An installed APK does not update
-itself: each new build has to be sent and installed again.
-
-The app's Android ID is `com.dallosana.gastos` (`apps/app/app.json`). Changing it later
-makes Android treat the app as a different one, so people would have to reinstall.
+The full walkthrough (first-time setup, installing and sharing the APK, what to test, and
+when a new build is needed) is in [docs/android-build.md](docs/android-build.md).
 
 All settings are listed in `apps/api/.env.example` and `apps/app/.env.example`.
