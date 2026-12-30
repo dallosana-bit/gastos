@@ -48,11 +48,52 @@ pnpm typecheck
 - Balances are never stored; they are worked out from expenses and recorded payments.
 - Your personal expenses are a group with you as the only member.
 
-## Before real use
+## Hosting
 
-1. **Database:** create a free Neon project, put its pooled connection string in `DATABASE_URL`, and run `pnpm --filter @gastos/api db:migrate`.
-2. **Google sign-in:** create an OAuth client in the Google Cloud console with the redirect address `<API_URL>/auth/google/callback`, then set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`.
-3. **Hosting:** deploy `apps/api` and the web build of `apps/app` (`pnpm --filter @gastos/app build:web`). Set `API_URL`, `APP_ORIGINS` and `AUTH_SECRET` on the API, and `EXPO_PUBLIC_API_URL` on the app.
-4. **Android:** build an APK with Expo's build service, or locally with Android Studio.
+| Piece | Where | Address |
+|---|---|---|
+| API | Vercel project `gastos-api` (folder `apps/api`) | https://gastos-api-lime.vercel.app |
+| Web app | Vercel project `gastos-web` (folder `apps/app`) | https://gastos-web-two.vercel.app |
+| Database | Neon Postgres `gastos-db`, added from Vercel's Marketplace and connected to `gastos-api` | Storage tab of `gastos-api` |
+
+Nothing deploys automatically. Deploy from the repository root:
+
+```bash
+vercel deploy --prod -p gastos-api --yes
+```
+
+```bash
+vercel deploy --prod -p gastos-web --yes
+```
+
+Vercel compiles TypeScript one file at a time and does not bundle, so the API has a
+build step (`apps/api/build.mjs`) that bundles `src/vercel.ts` and the shared package into
+`apps/api/index.mjs`, the file Vercel runs. `.vercelignore` keeps local data and secrets out
+of uploads.
+
+Settings live in each Vercel project's environment variables: `DATABASE_URL` (set by Neon),
+`AUTH_SECRET`, `API_URL` and `APP_ORIGINS` on the API, and `EXPO_PUBLIC_API_URL` on the web
+app. Changing one takes effect on the next deploy.
+
+### Changing the database tables
+
+1. Edit `apps/api/src/db/schema.ts`.
+2. `pnpm --filter @gastos/api db:generate` writes a new SQL file to `apps/api/drizzle/`. The local database applies it by itself the next time the API starts.
+3. Apply it to Neon before deploying code that needs it:
+
+```bash
+vercel env pull apps/api/.env.production.local --environment production -p gastos-api --yes
+```
+
+```bash
+cd apps/api && (set -a; . ./.env.production.local; set +a; pnpm db:migrate); rm .env.production.local
+```
+
+The pulled file holds the database password; the second command deletes it when done.
+
+### Still to do
+
+1. **Google sign-in:** create an OAuth client (type "Web application") in the Google Cloud console with the redirect address `https://gastos-api-lime.vercel.app/auth/google/callback`, add `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` to the `gastos-api` project, and redeploy. Until then nobody can sign in to the hosted app.
+2. **Android:** build an APK with Expo's build service, or locally with Android Studio, with `EXPO_PUBLIC_API_URL` and `EXPO_PUBLIC_WEB_URL` set to the addresses above.
 
 All settings are listed in `apps/api/.env.example` and `apps/app/.env.example`.

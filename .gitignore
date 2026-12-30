@@ -12,3 +12,5 @@ apps/api/.data/
 
 # Bundled API that Vercel runs; produced by pnpm build
 apps/api/index.mjs
+.env*
+!.env.example
