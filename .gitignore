@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.env
+.env.local
+.DS_Store
+*.tsbuildinfo
+# local development database (PGlite)
+apps/api/.data/
+
+# Vercel project links and pulled settings
+.vercel
