@@ -13,7 +13,7 @@ const migrationsFolder = resolve(apiRoot, 'drizzle');
  * The database for local development and tests. With DATABASE_URL set it is
  * Postgres over the network; otherwise PGlite: real Postgres running inside
  * this process, saved to apps/api/.data, so no database server or account is
- * needed. The deployed API never comes through here (see src/index.ts).
+ * needed. The deployed API never comes through here (see src/vercel.ts).
  */
 export async function createDb(databaseUrl: string | null): Promise<Db> {
   if (databaseUrl) {

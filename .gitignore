@@ -9,3 +9,6 @@ apps/api/.data/
 
 # Vercel project links and pulled settings
 .vercel
+
+# Bundled API that Vercel runs; produced by pnpm build
+apps/api/index.mjs

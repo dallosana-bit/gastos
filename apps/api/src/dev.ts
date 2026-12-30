@@ -2,7 +2,7 @@ import { createApp } from './create-app';
 import { createDb } from './db/client';
 import { loadEnv } from './env';
 
-// Local entry point (pnpm dev). Reads apps/api/.env when present. The deployed API starts from index.ts instead.
+// Local entry point (pnpm dev). Reads apps/api/.env when present. The deployed API starts from vercel.ts instead.
 try {
   process.loadEnvFile();
 } catch {
