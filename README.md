@@ -95,9 +95,21 @@ cd apps/api && (set -a; . ./.env.production.local; set +a; pnpm db:migrate); rm 
 
 The pulled file holds the database password; the second command deletes it when done.
 
-### Still to do
+### Android app
 
-1. **Google sign-in:** create an OAuth client (type "Web application") in the Google Cloud console with the redirect address `https://gastos-api-lime.vercel.app/auth/google/callback`, add `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` to the `gastos-api` project, and redeploy. Until then nobody can sign in to the hosted app.
-2. **Android:** build an APK with Expo's build service, or locally with Android Studio, with `EXPO_PUBLIC_API_URL` and `EXPO_PUBLIC_WEB_URL` set to the addresses above.
+The Android app is built by Expo's cloud build service, by hand, when you want a new
+version to hand out. Nothing builds it on push.
+
+```bash
+pnpm --filter @gastos/app build:android
+```
+
+The build takes a few minutes and ends with a link to an APK you can send to anyone; they
+open it on their phone and install it. The profile is `preview` in `apps/app/eas.json`,
+which also sets the API and web addresses the app uses. An installed APK does not update
+itself: each new build has to be sent and installed again.
+
+The app's Android ID is `com.dallosana.gastos` (`apps/app/app.json`). Changing it later
+makes Android treat the app as a different one, so people would have to reinstall.
 
 All settings are listed in `apps/api/.env.example` and `apps/app/.env.example`.
